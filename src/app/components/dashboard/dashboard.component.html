@@ -1,0 +1,152 @@
+<div class="container-fluid py-4">
+  <div class="d-flex align-items-center mb-4">
+    <i class="bi bi-speedometer2 fs-3 text-primary me-2"></i>
+    <div>
+      <h2 class="mb-0 fw-bold">Tableau de Bord</h2>
+      <small class="text-muted">Vue d'ensemble de votre activité commerciale</small>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div *ngIf="chargement" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-2 text-muted">Chargement des statistiques...</p>
+  </div>
+
+  <div *ngIf="!chargement">
+    <!-- Cartes statistiques principales -->
+    <div class="row g-3 mb-4">
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon bg-primary bg-opacity-10 rounded-3 p-3">
+                <i class="bi bi-people-fill fs-4 text-primary"></i>
+              </div>
+              <span class="badge bg-primary-subtle text-primary">Actifs</span>
+            </div>
+            <h3 class="fw-bold display-6 mb-0">{{ stats.nbClients }}</h3>
+            <p class="text-muted mb-3">Clients enregistrés</p>
+            <a routerLink="/clients" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-arrow-right me-1"></i>Gérer les clients
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon bg-success bg-opacity-10 rounded-3 p-3">
+                <i class="bi bi-box-seam-fill fs-4 text-success"></i>
+              </div>
+              <span class="badge bg-success-subtle text-success">En stock</span>
+            </div>
+            <h3 class="fw-bold display-6 mb-0">{{ stats.nbProduits }}</h3>
+            <p class="text-muted mb-3">Produits catalogués</p>
+            <a routerLink="/produits" class="btn btn-sm btn-outline-success">
+              <i class="bi bi-arrow-right me-1"></i>Gérer les produits
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon bg-warning bg-opacity-10 rounded-3 p-3">
+                <i class="bi bi-cart-fill fs-4 text-warning"></i>
+              </div>
+              <span class="badge bg-warning-subtle text-warning">Total</span>
+            </div>
+            <h3 class="fw-bold display-6 mb-0">{{ stats.nbCommandes }}</h3>
+            <p class="text-muted mb-3">Commandes passées</p>
+            <a routerLink="/commandes" class="btn btn-sm btn-outline-warning">
+              <i class="bi bi-arrow-right me-1"></i>Voir les commandes
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon bg-danger bg-opacity-10 rounded-3 p-3">
+                <i class="bi bi-receipt fs-4 text-danger"></i>
+              </div>
+              <span class="badge bg-danger-subtle text-danger">Émises</span>
+            </div>
+            <h3 class="fw-bold display-6 mb-0">{{ stats.nbFactures }}</h3>
+            <p class="text-muted mb-3">Factures générées</p>
+            <a routerLink="/factures" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-arrow-right me-1"></i>Voir les factures
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chiffre d'affaires -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+          <div class="card-body py-4">
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <h5 class="card-title mb-1">
+                  <i class="bi bi-graph-up-arrow me-2"></i>Chiffre d'Affaires Total
+                </h5>
+                <p class="mb-0 opacity-75">Basé sur toutes les commandes validées</p>
+              </div>
+              <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <h2 class="display-5 fw-bold mb-0">
+                  {{ stats.chiffreAffaires | number:'1.2-2' }} MAD
+                </h2>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accès rapide -->
+    <div class="row">
+      <div class="col-12">
+        <h5 class="fw-semibold mb-3">
+          <i class="bi bi-lightning-fill text-warning me-2"></i>Accès Rapide
+        </h5>
+        <div class="row g-2">
+          <div class="col-md-3">
+            <a routerLink="/clients" [queryParams]="{action:'nouveau'}"
+               class="btn btn-outline-primary w-100 py-3">
+              <i class="bi bi-person-plus-fill d-block fs-4 mb-1"></i> Nouveau Client
+            </a>
+          </div>
+          <div class="col-md-3">
+            <a routerLink="/produits" [queryParams]="{action:'nouveau'}"
+               class="btn btn-outline-success w-100 py-3">
+              <i class="bi bi-plus-square-fill d-block fs-4 mb-1"></i> Nouveau Produit
+            </a>
+          </div>
+          <div class="col-md-3">
+            <a routerLink="/commandes/nouvelle"
+               class="btn btn-outline-warning w-100 py-3">
+              <i class="bi bi-cart-plus-fill d-block fs-4 mb-1"></i> Nouvelle Commande
+            </a>
+          </div>
+          <div class="col-md-3">
+            <a routerLink="/factures"
+               class="btn btn-outline-danger w-100 py-3">
+              <i class="bi bi-file-earmark-text-fill d-block fs-4 mb-1"></i> Voir Factures
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

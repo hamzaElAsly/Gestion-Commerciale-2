@@ -1,0 +1,14 @@
+/* You can add global styles to this file, and also import other style files */
+/* Réinitialisation globale */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+body { font-size: 14px; color: #212529; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 3px; }
+
+/* Utilitaires */
+.cursor-pointer { cursor: pointer; }
+.transition { transition: all 0.2s ease; }

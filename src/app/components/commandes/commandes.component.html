@@ -1,0 +1,184 @@
+<div class="container-fluid py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-cart-fill fs-3 text-warning me-2"></i>
+      <div>
+        <h2 class="mb-0 fw-bold">Gestion des Commandes</h2>
+        <small class="text-muted">{{ commandes.length }} commande(s) enregistrée(s)</small>
+      </div>
+    </div>
+    <button class="btn btn-warning text-dark fw-semibold" (click)="ouvrirFormulaire()">
+      <i class="bi bi-cart-plus-fill me-1"></i>Nouvelle Commande
+    </button>
+  </div>
+
+  <div *ngIf="messageAlerte" class="alert alert-{{ messageAlerte.type }} alert-dismissible fade show">
+    {{ messageAlerte.texte }}
+    <button type="button" class="btn-close" (click)="messageAlerte = null"></button>
+  </div>
+
+  <!-- Formulaire nouvelle commande -->
+  <div *ngIf="afficherFormulaire" class="card shadow border-0 mb-4">
+    <div class="card-header bg-warning text-dark d-flex align-items-center justify-content-between">
+      <h5 class="mb-0 fw-bold"><i class="bi bi-cart-plus-fill me-2"></i>Nouvelle Commande</h5>
+      <button class="btn btn-sm btn-dark" (click)="fermerFormulaire()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="card-body">
+      <!-- Sélection client -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Client <span class="text-danger">*</span></label>
+          <select class="form-select" (change)="selectionnerClient(+$any($event.target).value)">
+            <option value="">-- Sélectionner un client --</option>
+            <option *ngFor="let client of clients" [value]="client.id">
+              {{ client.prenom }} {{ client.nom }} — {{ client.email }}
+            </option>
+          </select>
+        </div>
+        <div class="col-md-6" *ngIf="clientSelectionne">
+          <div class="alert alert-info mb-0 py-2">
+            <i class="bi bi-person-check-fill me-2"></i>
+            <strong>{{ clientSelectionne.prenom }} {{ clientSelectionne.nom }}</strong>
+            — {{ clientSelectionne.telephone }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Ajout de produits -->
+      <h6 class="fw-semibold border-bottom pb-2 mb-3">
+        <i class="bi bi-plus-circle-fill text-success me-2"></i>Ajouter des Produits
+      </h6>
+      <div class="row g-2 mb-3 align-items-end">
+        <div class="col-md-7">
+          <label class="form-label small text-muted">Produit</label>
+          <select class="form-select" [(ngModel)]="produitSelectionneId">
+            <option [ngValue]="null">-- Choisir un produit --</option>
+            <option *ngFor="let produit of produits" [value]="produit.id"
+                    [disabled]="produit.quantiteStock === 0">
+              {{ produit.nom }} — {{ produit.prix | number:'1.2-2' }} MAD
+              (stock: {{ produit.quantiteStock }})
+            </option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted">Quantité</label>
+          <input type="number" class="form-control" [(ngModel)]="quantiteAjout" min="1" value="1">
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-success w-100" (click)="ajouterLigne()" [disabled]="!produitSelectionneId">
+            <i class="bi bi-plus-lg me-1"></i>Ajouter
+          </button>
+        </div>
+      </div>
+
+      <!-- Tableau des lignes -->
+      <div *ngIf="lignes.length > 0">
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Produit</th>
+                <th class="text-center" style="width:120px">Quantité</th>
+                <th class="text-end">Prix unit.</th>
+                <th class="text-end">Sous-total</th>
+                <th class="text-center" style="width:60px"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let ligne of lignes">
+                <td class="fw-semibold">{{ ligne.produit.nom }}</td>
+                <td class="text-center">
+                  <input type="number" class="form-control form-control-sm text-center"
+                         [value]="ligne.quantite" min="1"
+                         (change)="modifierQuantite(ligne, +$any($event.target).value)"
+                         style="width:80px; margin: 0 auto">
+                </td>
+                <td class="text-end">{{ ligne.prixUnitaire | number:'1.2-2' }} MAD</td>
+                <td class="text-end fw-bold text-primary">{{ ligne.sousTotal | number:'1.2-2' }} MAD</td>
+                <td class="text-center">
+                  <button class="btn btn-sm btn-outline-danger" (click)="supprimerLigne(ligne)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot class="table-warning">
+              <tr>
+                <td colspan="3" class="text-end fw-bold">Total HT :</td>
+                <td class="text-end fw-bold fs-5">{{ montantTotal | number:'1.2-2' }} MAD</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button class="btn btn-warning fw-semibold" (click)="validerCommande()" [disabled]="traitement">
+            <span *ngIf="traitement" class="spinner-border spinner-border-sm me-2"></span>
+            <i *ngIf="!traitement" class="bi bi-check-circle-fill me-2"></i>
+            {{ traitement ? 'Validation en cours...' : 'Valider la Commande' }}
+          </button>
+          <button class="btn btn-outline-secondary" (click)="fermerFormulaire()">Annuler</button>
+        </div>
+      </div>
+
+      <div *ngIf="lignes.length === 0" class="text-center text-muted py-3 border rounded">
+        <i class="bi bi-cart fs-2 d-block mb-2"></i>
+        Aucun produit ajouté à la commande.
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des commandes -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+      <div *ngIf="chargement" class="text-center py-5">
+        <div class="spinner-border text-warning"></div>
+      </div>
+      <div *ngIf="!chargement" class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">N° Commande</th>
+              <th>Date</th>
+              <th>Client</th>
+              <th class="text-center">Produits</th>
+              <th class="text-end">Montant HT</th>
+              <th class="text-center">Statut</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let commande of commandes">
+              <td class="ps-3 fw-semibold">{{ commande.numeroCommande }}</td>
+              <td class="text-muted small">{{ commande.dateCommande | date:'dd/MM/yyyy' }}</td>
+              <td>{{ commande.client.prenom }} {{ commande.client.nom }}</td>
+              <td class="text-center">
+                <span class="badge bg-secondary">{{ commande.lignes.length }} article(s)</span>
+              </td>
+              <td class="text-end fw-bold text-primary">{{ commande.montantTotal | number:'1.2-2' }} MAD</td>
+              <td class="text-center">
+                <span class="badge" [ngClass]="{
+                  'bg-success': commande.statut === 'validee',
+                  'bg-warning text-dark': commande.statut === 'en_cours',
+                  'bg-danger': commande.statut === 'annulee'
+                }">
+                  {{ commande.statut === 'validee' ? 'Validée' : commande.statut === 'en_cours' ? 'En cours' : 'Annulée' }}
+                </span>
+              </td>
+              <td class="text-center">
+                <button class="btn btn-sm btn-outline-danger" (click)="supprimerCommande(commande)">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="commandes.length === 0">
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="bi bi-cart-x fs-1 d-block mb-2"></i>Aucune commande enregistrée.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

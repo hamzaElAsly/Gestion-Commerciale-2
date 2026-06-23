@@ -1,0 +1,140 @@
+<div class="container-fluid py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-box-seam-fill fs-3 text-success me-2"></i>
+      <div>
+        <h2 class="mb-0 fw-bold">Gestion des Produits</h2>
+        <small class="text-muted">{{ produitsFiltres.length }} produit(s) affiché(s)</small>
+      </div>
+    </div>
+    <button class="btn btn-success" (click)="ouvrirFormulaire()">
+      <i class="bi bi-plus-square-fill me-1"></i>Nouveau Produit
+    </button>
+  </div>
+
+  <div *ngIf="messageAlerte" class="alert alert-{{ messageAlerte.type }} alert-dismissible fade show">
+    {{ messageAlerte.texte }}
+    <button type="button" class="btn-close" (click)="messageAlerte = null"></button>
+  </div>
+
+  <!-- Formulaire -->
+  <div *ngIf="afficherFormulaire" class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-success text-white d-flex align-items-center justify-content-between">
+      <h5 class="mb-0"><i class="bi bi-box me-2"></i>{{ modeEdition ? 'Modifier le Produit' : 'Ajouter un Produit' }}</h5>
+      <button class="btn btn-sm btn-light" (click)="fermerFormulaire()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="produitForm" (ngSubmit)="soumettreFormulaire()">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label fw-semibold">Nom du produit <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="nom"
+                   [ngClass]="{'is-invalid': estInvalide('nom'), 'is-valid': f['nom'].valid && f['nom'].touched}">
+            <div class="invalid-feedback">Nom obligatoire (min. 3 caractères).</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Prix (MAD) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" formControlName="prix" min="0" step="0.01"
+                   [ngClass]="{'is-invalid': estInvalide('prix'), 'is-valid': f['prix'].valid && f['prix'].touched}">
+            <div class="invalid-feedback">Prix obligatoire (> 0).</div>
+          </div>
+          <div class="col-md-10">
+            <label class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+            <textarea class="form-control" formControlName="description" rows="2"
+                      [ngClass]="{'is-invalid': estInvalide('description'), 'is-valid': f['description'].valid && f['description'].touched}"></textarea>
+            <div class="invalid-feedback">Description obligatoire (min. 10 caractères).</div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fw-semibold">Stock <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" formControlName="quantiteStock" min="0"
+                   [ngClass]="{'is-invalid': estInvalide('quantiteStock')}">
+            <div class="invalid-feedback">Stock ≥ 0.</div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-save me-1"></i>{{ modeEdition ? 'Enregistrer' : 'Ajouter' }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="fermerFormulaire()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-body py-2 d-flex gap-3 flex-wrap align-items-center">
+      <div class="input-group" style="max-width:300px">
+        <span class="input-group-text border-0 bg-transparent"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" class="form-control border-0" [(ngModel)]="rechercheTerme"
+               (ngModelChange)="appliquerFiltres()" placeholder="Rechercher un produit...">
+      </div>
+      <div class="btn-group btn-group-sm">
+        <button class="btn" [ngClass]="filtreStock === 'tous' ? 'btn-dark' : 'btn-outline-dark'"
+                (click)="filtreStock = 'tous'; appliquerFiltres()">Tous</button>
+        <button class="btn" [ngClass]="filtreStock === 'disponible' ? 'btn-success' : 'btn-outline-success'"
+                (click)="filtreStock = 'disponible'; appliquerFiltres()">Disponible</button>
+        <button class="btn" [ngClass]="filtreStock === 'bas' ? 'btn-warning' : 'btn-outline-warning'"
+                (click)="filtreStock = 'bas'; appliquerFiltres()">Stock bas</button>
+        <button class="btn" [ngClass]="filtreStock === 'epuise' ? 'btn-danger' : 'btn-outline-danger'"
+                (click)="filtreStock = 'epuise'; appliquerFiltres()">Épuisé</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grille de produits -->
+  <div *ngIf="chargement" class="text-center py-5">
+    <div class="spinner-border text-success"></div>
+    <p class="mt-2 text-muted">Chargement des produits...</p>
+  </div>
+
+  <div *ngIf="!chargement" class="row g-3">
+    <!-- *ngFor : affiche chaque produit dans une carte -->
+    <div *ngFor="let produit of produitsFiltres" class="col-xl-3 col-lg-4 col-md-6">
+      <div class="card h-100 shadow-sm border-0 produit-card"
+           [appStockStatus]="produit.quantiteStock" [seuilBas]="5">
+        <div class="card-body">
+          <div class="d-flex align-items-start justify-content-between mb-2">
+            <h6 class="fw-bold mb-0">{{ produit.nom }}</h6>
+            <!-- [ngClass] : applique badge selon le statut du stock -->
+            <span class="badge ms-2 flex-shrink-0"
+                  [ngClass]="{
+                    'bg-success': produit.quantiteStock > 5,
+                    'bg-warning text-dark': produit.quantiteStock > 0 && produit.quantiteStock <= 5,
+                    'bg-danger': produit.quantiteStock === 0
+                  }">
+              {{ getStatutStock(produit) }}
+            </span>
+          </div>
+          <p class="text-muted small mb-3" style="min-height:40px">{{ produit.description }}</p>
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold text-primary fs-5">{{ produit.prix | number:'1.2-2' }} MAD</div>
+              <!-- [ngStyle] : style dynamique selon le niveau de stock -->
+              <small [ngStyle]="{
+                'color': produit.quantiteStock === 0 ? '#dc3545' :
+                         produit.quantiteStock <= 5 ? '#fd7e14' : '#198754',
+                'font-weight': produit.quantiteStock <= 5 ? '600' : '400'
+              }">
+                <i class="bi bi-box me-1"></i>{{ produit.quantiteStock }} en stock
+              </small>
+            </div>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-primary" (click)="ouvrirFormulaire(produit)">
+                <i class="bi bi-pencil-fill"></i>
+              </button>
+              <button class="btn btn-outline-danger" (click)="supprimerProduit(produit)">
+                <i class="bi bi-trash-fill"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="produitsFiltres.length === 0" class="col-12 text-center py-5 text-muted">
+      <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+      Aucun produit trouvé.
+    </div>
+  </div>
+</div>

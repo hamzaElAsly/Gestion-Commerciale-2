@@ -1,0 +1,3 @@
+.stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.12) !important; }
+.stat-icon { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; }

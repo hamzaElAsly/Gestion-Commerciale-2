@@ -1,0 +1,154 @@
+<div class="container-fluid py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-receipt fs-3 text-danger me-2"></i>
+      <div>
+        <h2 class="mb-0 fw-bold">Gestion des Factures</h2>
+        <small class="text-muted">{{ factures.length }} facture(s) émise(s)</small>
+      </div>
+    </div>
+    <div class="fw-bold text-success fs-5" *ngIf="!chargement">
+      TTC Total : {{ getTotalTTC() | number:'1.2-2' }} MAD
+    </div>
+  </div>
+
+  <!-- Détail d'une facture -->
+  <div *ngIf="factureDetail" class="card shadow border-0 mb-4 facture-print">
+    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text-fill me-2"></i>Facture {{ factureDetail.numeroFacture }}</h5>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-light" (click)="imprimer()"><i class="bi bi-printer me-1"></i>Imprimer</button>
+        <button class="btn btn-sm btn-light" (click)="fermerDetail()"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+    <div class="card-body p-4">
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <h6 class="text-muted text-uppercase small fw-bold mb-2">Émetteur</h6>
+          <p class="mb-1 fw-bold fs-5">Gestion Commerciale SARL</p>
+          <p class="mb-1 text-muted">123 Avenue Mohammed V</p>
+          <p class="mb-1 text-muted">Casablanca, Maroc</p>
+          <p class="mb-0 text-muted">ICE: 001234567890123</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <h6 class="text-muted text-uppercase small fw-bold mb-2">Facturé à</h6>
+          <p class="mb-1 fw-bold">{{ factureDetail.client.prenom }} {{ factureDetail.client.nom }}</p>
+          <p class="mb-1 text-muted">{{ factureDetail.client.adresse }}</p>
+          <p class="mb-1 text-muted">{{ factureDetail.client.email }}</p>
+          <p class="mb-0 text-muted">{{ factureDetail.client.telephone }}</p>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-md-4">
+          <div class="bg-light rounded p-3">
+            <div class="text-muted small">N° Facture</div>
+            <div class="fw-bold">{{ factureDetail.numeroFacture }}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="bg-light rounded p-3">
+            <div class="text-muted small">Date</div>
+            <div class="fw-bold">{{ factureDetail.dateFacture | date:'dd/MM/yyyy' }}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="bg-light rounded p-3">
+            <div class="text-muted small">Commande réf.</div>
+            <div class="fw-bold">CMD-2024-{{ factureDetail.commandeId | number:'4.0-0' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <table class="table table-bordered align-middle mb-4">
+        <thead class="table-dark">
+          <tr>
+            <th>Désignation</th>
+            <th class="text-center">Qté</th>
+            <th class="text-end">Prix unit. HT</th>
+            <th class="text-end">Sous-total HT</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let ligne of factureDetail.lignes">
+            <td>
+              <div class="fw-semibold">{{ ligne.produit.nom }}</div>
+              <small class="text-muted">{{ ligne.produit.description }}</small>
+            </td>
+            <td class="text-center">{{ ligne.quantite }}</td>
+            <td class="text-end">{{ ligne.prixUnitaire | number:'1.2-2' }} MAD</td>
+            <td class="text-end fw-semibold">{{ ligne.sousTotal | number:'1.2-2' }} MAD</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="text-end fw-semibold">Montant HT :</td>
+            <td class="text-end">{{ factureDetail.montantHT | number:'1.2-2' }} MAD</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="text-end fw-semibold">TVA (20%) :</td>
+            <td class="text-end">{{ factureDetail.tva | number:'1.2-2' }} MAD</td>
+          </tr>
+          <tr class="table-danger">
+            <td colspan="3" class="text-end fw-bold fs-5">MONTANT TTC :</td>
+            <td class="text-end fw-bold fs-5">{{ factureDetail.montantTTC | number:'1.2-2' }} MAD</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="text-center text-muted small border-top pt-3">
+        <i class="bi bi-shield-check-fill text-success me-1"></i>
+        Facture générée automatiquement par le système de gestion commerciale
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des factures -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+      <div *ngIf="chargement" class="text-center py-5">
+        <div class="spinner-border text-danger"></div>
+      </div>
+      <div *ngIf="!chargement" class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">N° Facture</th>
+              <th>Date</th>
+              <th>Client</th>
+              <th class="text-end">Montant HT</th>
+              <th class="text-end">TVA 20%</th>
+              <th class="text-end">Montant TTC</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let facture of factures"
+                [ngClass]="{'table-active': factureDetail?.id === facture.id}">
+              <td class="ps-3 fw-semibold text-danger">{{ facture.numeroFacture }}</td>
+              <td class="text-muted small">{{ facture.dateFacture | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <div class="fw-semibold">{{ facture.client.prenom }} {{ facture.client.nom }}</div>
+                <small class="text-muted">{{ facture.client.email }}</small>
+              </td>
+              <td class="text-end">{{ facture.montantHT | number:'1.2-2' }} MAD</td>
+              <td class="text-end text-muted">{{ facture.tva | number:'1.2-2' }} MAD</td>
+              <td class="text-end fw-bold text-success">{{ facture.montantTTC | number:'1.2-2' }} MAD</td>
+              <td class="text-center">
+                <button class="btn btn-sm btn-outline-danger" (click)="voirDetail(facture)">
+                  <i class="bi bi-eye-fill me-1"></i>Détail
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="factures.length === 0">
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="bi bi-file-earmark-x fs-1 d-block mb-2"></i>
+                Aucune facture. Les factures sont générées automatiquement lors de la validation d'une commande.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

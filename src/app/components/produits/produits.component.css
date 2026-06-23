@@ -1,0 +1,5 @@
+.produit-card { transition: transform 0.2s, box-shadow 0.2s; }
+.produit-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.1) !important; }
+.stock-ok    { border-left: 4px solid #198754 !important; }
+.stock-bas   { border-left: 4px solid #fd7e14 !important; }
+.stock-critique { border-left: 4px solid #dc3545 !important; }

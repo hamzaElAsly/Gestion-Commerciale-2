@@ -1,0 +1,5 @@
+.table > :not(caption) > * > * { padding: 0.85rem 0.75rem; }
+@media print {
+  .facture-print { display: block !important; box-shadow: none !important; }
+  body > *:not(.facture-print) { display: none; }
+}

@@ -1,0 +1,172 @@
+<div class="container-fluid py-4">
+  <!-- En-tête -->
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-people-fill fs-3 text-primary me-2"></i>
+      <div>
+        <h2 class="mb-0 fw-bold">Gestion des Clients</h2>
+        <small class="text-muted">{{ clientsFiltres.length }} client(s) affiché(s)</small>
+      </div>
+    </div>
+    <button class="btn btn-primary" (click)="ouvrirFormulaire()">
+      <i class="bi bi-person-plus-fill me-1"></i>Nouveau Client
+    </button>
+  </div>
+
+  <!-- Alerte -->
+  <div *ngIf="messageAlerte" class="alert alert-{{ messageAlerte.type }} alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2" *ngIf="messageAlerte.type === 'success'"></i>
+    <i class="bi bi-exclamation-triangle-fill me-2" *ngIf="messageAlerte.type === 'warning'"></i>
+    {{ messageAlerte.texte }}
+    <button type="button" class="btn-close" (click)="messageAlerte = null"></button>
+  </div>
+
+  <!-- Formulaire d'ajout/modification -->
+  <div *ngIf="afficherFormulaire" class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+      <h5 class="mb-0">
+        <i class="bi bi-person-fill me-2"></i>
+        {{ modeEdition ? 'Modifier le Client' : 'Ajouter un Client' }}
+      </h5>
+      <button class="btn btn-sm btn-light" (click)="fermerFormulaire()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="clientForm" (ngSubmit)="soumettreFormulaire()">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nom <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="nom"
+                   [ngClass]="{'is-invalid': estInvalide('nom'), 'is-valid': f['nom'].valid && f['nom'].touched}"
+                   placeholder="Nom de famille">
+            <div class="invalid-feedback" *ngIf="f['nom'].errors?.['required']">Le nom est obligatoire.</div>
+            <div class="invalid-feedback" *ngIf="f['nom'].errors?.['minlength']">Minimum 2 caractères.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Prénom <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="prenom"
+                   [ngClass]="{'is-invalid': estInvalide('prenom'), 'is-valid': f['prenom'].valid && f['prenom'].touched}"
+                   placeholder="Prénom">
+            <div class="invalid-feedback">Le prénom est obligatoire (min. 2 caractères).</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" formControlName="email"
+                   [ngClass]="{'is-invalid': estInvalide('email'), 'is-valid': f['email'].valid && f['email'].touched}"
+                   placeholder="exemple@email.ma">
+            <div class="invalid-feedback" *ngIf="f['email'].errors?.['required']">L'email est obligatoire.</div>
+            <div class="invalid-feedback" *ngIf="f['email'].errors?.['email']">Format d'email invalide.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Téléphone <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control" formControlName="telephone"
+                   [ngClass]="{'is-invalid': estInvalide('telephone'), 'is-valid': f['telephone'].valid && f['telephone'].touched}"
+                   placeholder="06XXXXXXXX ou 07XXXXXXXX">
+            <div class="invalid-feedback">Format : 06/07XXXXXXXX</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Adresse <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="adresse"
+                   [ngClass]="{'is-invalid': estInvalide('adresse'), 'is-valid': f['adresse'].valid && f['adresse'].touched}"
+                   placeholder="Adresse complète">
+            <div class="invalid-feedback">L'adresse est obligatoire (min. 5 caractères).</div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save me-1"></i>{{ modeEdition ? 'Enregistrer' : 'Ajouter' }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="fermerFormulaire()">
+            Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-body py-2">
+      <div class="input-group">
+        <span class="input-group-text border-0 bg-transparent">
+          <i class="bi bi-search text-muted"></i>
+        </span>
+        <input type="text" class="form-control border-0"
+               [(ngModel)]="rechercheTerme"
+               (ngModelChange)="filtrerClients()"
+               placeholder="Rechercher par nom, prénom ou email...">
+        <button *ngIf="rechercheTerme" class="btn btn-link text-muted" (click)="rechercheTerme=''; filtrerClients()">
+          <i class="bi bi-x-circle"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des clients -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+      <!-- Chargement -->
+      <div *ngIf="chargement" class="text-center py-5">
+        <div class="spinner-border text-primary"></div>
+        <p class="mt-2 text-muted">Chargement des clients...</p>
+      </div>
+
+      <!-- Table -->
+      <div *ngIf="!chargement" class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">#</th>
+              <th>Client</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Adresse</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- *ngFor : itère sur la liste des clients filtrés -->
+            <tr *ngFor="let client of clientsFiltres; let i = index">
+              <td class="ps-3 text-muted small">{{ i + 1 }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-circle bg-primary bg-opacity-10 text-primary">
+                    {{ client.prenom[0] }}{{ client.nom[0] }}
+                  </div>
+                  <div>
+                    <div class="fw-semibold">{{ client.prenom }} {{ client.nom }}</div>
+                    <small class="text-muted">ID: {{ client.id }}</small>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <a [href]="'mailto:' + client.email" class="text-decoration-none">{{ client.email }}</a>
+              </td>
+              <td>{{ client.telephone }}</td>
+              <td class="text-muted small">{{ client.adresse }}</td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-primary" (click)="ouvrirFormulaire(client)" title="Modifier">
+                    <i class="bi bi-pencil-fill"></i>
+                  </button>
+                  <button class="btn btn-outline-danger" (click)="supprimerClient(client)" title="Supprimer">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <!-- Message si aucun résultat -->
+            <tr *ngIf="clientsFiltres.length === 0">
+              <td colspan="6" class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                <span *ngIf="rechercheTerme">Aucun client trouvé pour "{{ rechercheTerme }}"</span>
+                <span *ngIf="!rechercheTerme">Aucun client enregistré. Ajoutez votre premier client !</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
